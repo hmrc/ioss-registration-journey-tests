@@ -287,5 +287,111 @@ class CoreValidationSpec extends BaseSpec {
       And("the user cannot progress the registration")
       registration.checkJourneyUrl("excluded-vrn")
     }
+
+    Scenario("Trader active in another MS and has a future effective date is not able to register") {
+
+      Given("the trader accesses the IOSS Registration Service")
+      auth.goToAuthorityWizard()
+      auth.loginUsingAuthorityWizard("333333338", "Organisation", "vatOnly", "registration")
+
+      When("the user answers the filter questions")
+      registration.standardFilterQuestions()
+
+      Then("the user is on the already-registered-other-country?countryCode=EE page")
+      registration.checkJourneyUrl("already-registered-other-country?countryCode=EE")
+    }
+
+    Scenario("Trader with active scheme and future effective date - EU details - VRN - not able to register") {
+
+      Given("the trader accesses the IOSS Registration Service")
+      auth.goToAuthorityWizard()
+      auth.loginUsingAuthorityWizard("100000001", "Organisation", "vatOnly", "registration")
+
+      When("the user answers the filter questions")
+      registration.standardFilterQuestions()
+
+      Then("the user enters an active registration with EU VRN")
+      registration.checkJourneyUrl("confirm-vat-details")
+      registration.answerVatDetailsChoice("Yes")
+      registration.checkJourneyUrl("have-no-other-uk-trading-names")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("previous-oss")
+      registration.answerRadioButton("no")
+      registration.checkJourneyUrl("tax-in-eu")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("eu-tax/1")
+      registration.selectCountry("Slovenia")
+      registration.checkJourneyUrl("eu-fixed-establishment/1")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("registration-tax-type/1")
+      registration.selectRegistrationType("vat number")
+      registration.checkJourneyUrl("eu-vat-number/1")
+      registration.enterAnswer("SI11223346")
+
+      And("the user cannot progress the registration")
+      registration.checkJourneyUrl("fixed-establishment-vrn-already-registered?countryCode=SI")
+    }
+
+    Scenario("Trader with active scheme and future effective date - EU details - Tax ID - not able to register") {
+
+      Given("the trader accesses the IOSS Registration Service")
+      auth.goToAuthorityWizard()
+      auth.loginUsingAuthorityWizard("100000001", "Organisation", "vatOnly", "registration")
+
+      When("the user answers the filter questions")
+      registration.standardFilterQuestions()
+
+      Then("the user enters an active registration with Tax Reference")
+      registration.checkJourneyUrl("confirm-vat-details")
+      registration.answerVatDetailsChoice("Yes")
+      registration.checkJourneyUrl("have-no-other-uk-trading-names")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("previous-oss")
+      registration.answerRadioButton("no")
+      registration.checkJourneyUrl("tax-in-eu")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("eu-tax/1")
+      registration.selectCountry("Lithuania")
+      registration.checkJourneyUrl("eu-fixed-establishment/1")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("registration-tax-type/1")
+      registration.selectRegistrationType("tax id number")
+      registration.checkJourneyUrl("eu-tax-identification-number/1")
+      registration.enterAnswer("ABC123127")
+
+      And("the user cannot progress the registration")
+      registration.checkJourneyUrl("fixed-establishment-vrn-already-registered?countryCode=LT")
+    }
+
+    Scenario(
+      "Trader with active IOSS scheme and future effective date - previous registration - not able to register"
+    ) {
+
+      Given("the trader accesses the IOSS Registration Service")
+      auth.goToAuthorityWizard()
+      auth.loginUsingAuthorityWizard("100000001", "Organisation", "vatOnly", "registration")
+
+      When("the user answers the filter questions")
+      registration.standardFilterQuestions()
+
+      Then("the user enters an active IOSS scheme")
+      registration.checkJourneyUrl("confirm-vat-details")
+      registration.answerVatDetailsChoice("Yes")
+      registration.checkJourneyUrl("have-no-other-uk-trading-names")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("previous-oss")
+      registration.answerRadioButton("yes")
+      registration.checkJourneyUrl("previous-country/1")
+      registration.selectCountry("Slovenia")
+      registration.checkJourneyUrl("previous-scheme/1/1")
+      registration.answerSchemeType("IOSS")
+      registration.checkJourneyUrl("previous-ioss-scheme/1/1")
+      registration.answerRadioButton("no")
+      registration.checkJourneyUrl("previous-ioss-number/1/1")
+      registration.enterIossScheme("IM7051122336")
+
+      And("the user cannot progress the registration")
+      registration.checkJourneyUrl("scheme-still-active?countryCode=SI")
+    }
   }
 }
