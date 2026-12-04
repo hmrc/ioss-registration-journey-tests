@@ -19,10 +19,14 @@ package uk.gov.hmrc.ui.specs.AmendTests
 import uk.gov.hmrc.ui.pages.{Auth, Registration}
 import uk.gov.hmrc.ui.specs.BaseSpec
 
+import java.time.LocalDate
+
 class ReviewRegistrationSpec extends BaseSpec {
 
   private val registration = Registration
   private val auth         = Auth
+
+  private val lastYear = LocalDate.now().minusYears(1).getYear
 
   Feature("Change date over 6 months ago journeys") {
 
@@ -63,7 +67,7 @@ class ReviewRegistrationSpec extends BaseSpec {
       When("the trader starts a return")
       registration.checkDashboardJourneyUrl("your-account")
       registration.clickLink("start-your-return")
-      registration.checkDashboardJourneyUrl("IM9003232323/2024-M1/start-return")
+      registration.checkDashboardJourneyUrl(s"IM9003232323/$lastYear-M1/start-return")
       registration.answerRadioButton("yes")
 
       Then("the trader is on the review-registration page")
