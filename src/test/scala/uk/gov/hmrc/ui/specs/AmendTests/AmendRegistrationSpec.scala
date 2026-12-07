@@ -943,7 +943,7 @@ class AmendRegistrationSpec extends BaseSpec {
       registration.checkJourneyUrl("successful-amend")
     }
 
-    Scenario("A user without an IOSS enrolment cannot access the amend registration journeyr") {
+    Scenario("A user without an IOSS enrolment cannot access the amend registration journey") {
 
       Given("the trader accesses the IOSS Registration Service")
       auth.goToAuthorityWizard()
